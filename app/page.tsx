@@ -34,6 +34,14 @@ function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit' })
 }
 
+function formatRaceTime(iso: string | null) {
+  if (!iso) return null
+  return new Date(iso).toLocaleTimeString('en-AU', {
+    hour: 'numeric', minute: '2-digit', hour12: true,
+    timeZone: 'Australia/Sydney',
+  })
+}
+
 function SpBadge({ sp, isValue }: { sp: number | null; isValue: boolean }) {
   if (!sp) return <span className="text-gray-700 text-xs tabular-nums w-14 text-right">—</span>
   return (
@@ -171,12 +179,18 @@ export default function Home() {
                 </h2>
                 <div className="space-y-2">
                   {Object.entries(races)
-                    .sort(([a], [b]) => +a - +b)
+                    .sort(([a, ra], [b, rb]) => {
+                      const ta = ra.runners[0]?.race_time
+                      const tb = rb.runners[0]?.race_time
+                      if (ta && tb) return new Date(ta).getTime() - new Date(tb).getTime()
+                      return +a - +b
+                    })
                     .map(([raceNum, { raceName, runners }]) => {
                       const top = runners[0]
                       const hasResult = !!top?.result_winner
                       const won = top?.result_position === 1
                       const hasValue = runners.some(r => r.is_value_bet)
+                      const raceTimeStr = formatRaceTime(top?.race_time ?? null)
 
                       return (
                         <div
@@ -195,6 +209,9 @@ export default function Home() {
                           <div className="flex items-center justify-between mb-2.5">
                             <div className="flex items-center gap-2 min-w-0">
                               <span className="text-xs font-bold text-gray-400 shrink-0">R{raceNum}</span>
+                              {raceTimeStr && (
+                                <span className="text-[11px] text-blue-500/70 shrink-0">{raceTimeStr}</span>
+                              )}
                               {raceName && (
                                 <span className="text-[11px] text-gray-600 truncate">{raceName}</span>
                               )}

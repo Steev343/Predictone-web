@@ -22,4 +22,5 @@ export type Tip = {
   is_value_bet: boolean
   result_position: number | null
   result_winner: string | null
+  race_time: string | null
 }
