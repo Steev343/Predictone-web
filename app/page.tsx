@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
+import Link from 'next/link'
 import { supabase, Tip } from '@/lib/supabase'
 
 type RaceGroup = { raceName: string | null; runners: Tip[] }
@@ -104,12 +105,23 @@ export default function Home() {
     <main className="min-h-screen bg-gray-950 text-gray-100">
       {/* Header */}
       <div className="border-b border-gray-800 px-4 py-4 sticky top-0 bg-gray-950/95 backdrop-blur z-10">
-        <div className="max-w-2xl mx-auto flex items-start justify-between">
-          <div>
-            <h1 className="text-lg font-bold tracking-widest uppercase">Predictone</h1>
-            <p className="text-xs text-gray-500 mt-0.5">{formatDate(new Date())}</p>
+        <div className="max-w-2xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div>
+              <h1 className="text-lg font-bold tracking-widest uppercase">Predictone</h1>
+              <p className="text-xs text-gray-500 mt-0.5">{formatDate(new Date())}</p>
+            </div>
+            <div className="flex text-sm border border-gray-800 rounded-lg overflow-hidden">
+              <span className="px-3 py-1.5 bg-blue-600 text-white">Today</span>
+              <Link
+                href="/results"
+                className="px-3 py-1.5 text-gray-500 hover:text-gray-200 transition-colors"
+              >
+                Results
+              </Link>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-emerald-400 mt-1">
+          <div className="flex items-center gap-1.5 text-xs text-emerald-400">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             Live
           </div>
