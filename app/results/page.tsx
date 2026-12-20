@@ -18,7 +18,7 @@ type DayStat = {
 
 function buildDayStat(date: string, tips: Tip[]): DayStat {
   const races = new Set(tips.map(t => `${t.track}:${t.race_num}`)).size
-  const withResult = tips.filter(t => t.result_position !== null).length
+  const withResult = tips.filter(t => t.result_winner !== null).length
   const winners = tips.filter(t => t.result_position === 1).length
   const placed = tips.filter(t => t.result_position !== null && t.result_position <= 3).length
   const spScored = tips.filter(t => t.sp !== null && t.result_position !== null)
