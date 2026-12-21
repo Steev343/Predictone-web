@@ -75,7 +75,14 @@ function formatTime(iso: string) {
 
 function formatRaceTime(iso: string | null) {
   if (!iso) return null
-  return new Date(iso).toLocaleTimeString('en-AU', {
+  const d = new Date(iso)
+  // No AU race runs midnight–5am AEDT — filter Racing.com placeholder times
+  const parts = new Intl.DateTimeFormat('en-AU', {
+    hour: 'numeric', hour12: false, timeZone: 'Australia/Sydney',
+  }).formatToParts(d)
+  const hour = parseInt(parts.find(p => p.type === 'hour')?.value ?? '12')
+  if (hour < 5) return null
+  return d.toLocaleTimeString('en-AU', {
     hour: 'numeric', minute: '2-digit', hour12: true,
     timeZone: 'Australia/Sydney',
   })
