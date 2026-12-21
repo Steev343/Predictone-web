@@ -83,13 +83,25 @@ function formatRaceTime(iso: string | null) {
   })
 }
 
-function SpBadge({ sp, isValue }: { sp: number | null; isValue: boolean }) {
-  if (!sp) return <span className="text-gray-700 text-xs tabular-nums w-14 text-right">—</span>
-  return (
-    <span className={`text-xs tabular-nums w-14 text-right ${isValue ? 'text-yellow-400 font-semibold' : 'text-gray-500'}`}>
-      ${sp.toFixed(2)}
-    </span>
-  )
+function SpBadge({ sp, marketProb, isValue }: { sp: number | null; marketProb: number | null; isValue: boolean }) {
+  if (sp) {
+    // Actual starting price (post-race)
+    return (
+      <span className={`text-xs tabular-nums w-14 text-right ${isValue ? 'text-yellow-400 font-semibold' : 'text-gray-400'}`}>
+        ${sp.toFixed(2)}
+      </span>
+    )
+  }
+  if (marketProb && marketProb > 0) {
+    // Derived market odds — approximate, from prediction time
+    const odds = 1 / marketProb
+    return (
+      <span className="text-xs tabular-nums w-14 text-right text-gray-600" title="Approx market odds">
+        ~${odds.toFixed(2)}
+      </span>
+    )
+  }
+  return <span className="text-gray-800 text-xs tabular-nums w-14 text-right">—</span>
 }
 
 function TypeBadge({ type }: { type: 'horse' | 'greyhound' }) {
@@ -276,7 +288,7 @@ export default function Home() {
                     <span className="text-xs text-gray-700 tabular-nums w-10 text-right">
                       {(tip.model_prob * 100).toFixed(1)}%
                     </span>
-                    <SpBadge sp={tip.sp} isValue={tip.is_value_bet} />
+                    <SpBadge sp={tip.sp} marketProb={tip.market_prob} isValue={tip.is_value_bet} />
                     {won ? (
                       <span className="text-[11px] text-emerald-500 font-medium shrink-0 w-8 text-right">WON</span>
                     ) : (
@@ -331,7 +343,7 @@ export default function Home() {
                     <span className="text-xs text-gray-500 tabular-nums w-10 text-right">
                       {(tip.model_prob * 100).toFixed(1)}%
                     </span>
-                    <SpBadge sp={tip.sp} isValue={tip.is_value_bet} />
+                    <SpBadge sp={tip.sp} marketProb={tip.market_prob} isValue={tip.is_value_bet} />
                     {tip.is_value_bet ? (
                       <span className="text-yellow-500 text-xs shrink-0 w-3 text-right">★</span>
                     ) : (
@@ -429,7 +441,7 @@ export default function Home() {
                                   <span className="text-xs text-gray-600 tabular-nums w-12 text-right">
                                     {(runner.model_prob * 100).toFixed(1)}%
                                   </span>
-                                  <SpBadge sp={runner.sp} isValue={runner.is_value_bet} />
+                                  <SpBadge sp={runner.sp} marketProb={runner.market_prob} isValue={runner.is_value_bet} />
                                   {runner.is_value_bet ? (
                                     <span className="text-yellow-500 text-xs shrink-0">★</span>
                                   ) : (
